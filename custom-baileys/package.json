@@ -1,0 +1,51 @@
+{
+  "name": "custom-baileys",
+  "version": "2.0.1",
+  "description": "WhatsApp Multi-Device API Library with Native Flow Buttons, Meta AI Primitives, and Session Protection",
+  "main": "lib/index.js",
+  "types": "index.d.ts",
+  "files": [
+    "lib/",
+    "WAProto/",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "whatsapp-api",
+    "whatsapp-bot",
+    "multi-device",
+    "interactive-buttons",
+    "meta-ai"
+  ],
+  "scripts": {
+    "test": "node -e \"require('./lib')\""
+  },
+  "dependencies": {
+    "@adiwajshing/keyed-db": "^0.2.4",
+    "@cacheable/node-cache": "^1.4.0",
+    "@hapi/boom": "^9.1.3",
+    "async-mutex": "^0.5.0",
+    "axios": "^1.6.0",
+    "cache-manager": "^5.7.6",
+    "cheerio": "^1.0.0-rc.10",
+    "fflate": "^0.8.3",
+    "jimp": "^0.22.12",
+    "libphonenumber-js": "^1.10.20",
+    "libsignal": "npm:@noxzaid/libsignal-node@^1.0.0",
+    "lodash": "^4.17.21",
+    "lru-cache": "^11.1.0",
+    "music-metadata": "^7.12.3",
+    "p-queue": "^9.0.0",
+    "pino": "^9.6.0",
+    "protobufjs": "^6.11.3",
+    "uuid": "^10.0.0",
+    "ws": "^8.13.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

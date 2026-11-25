@@ -2,7 +2,7 @@
 
 module.exports = {
   // Nama bot — ditampilkan di menu dan pesan sambutan.
-  botName: 'WA Bot Pribadi',
+  botName: 'ALDY Base',
 
   // Awalan (prefix) command. Dengan prefix ".", command ditulis ".get" atau ".ssweb"
   prefix: '.',
@@ -21,4 +21,11 @@ module.exports = {
   // true  = otomatis menangkap dan menyimpan pesan "sekali lihat" dari orang lain.
   // false = fitur RVO dinonaktifkan.
   rvoEnabled: true,
+
+  // Pengaturan Tampilan Menu Interaktif (Interactive Button Card seperti di screenshot)
+  menuImage: './assets/thumb_aldy.jpg',
+  menuTitle: 'ALDY',
+  menuSubtitle: 'Indonesia',
+  menuFooter: '© ALDY711',
+  scriptUrl: 'https://github.com/ALDY711/bot-waa',
 };

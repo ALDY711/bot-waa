@@ -1,3 +1,7 @@
 node_modules/
 session/
 .env
+chatlogs/
+scratch/
+test_*.js
+database/*.webp

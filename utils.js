@@ -1,7 +1,7 @@
 // utils.js
 // Fungsi-fungsi helper yang dipakai di banyak tempat.
 
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { downloadContentFromMessage, normalizeMessageContent } = require('@whiskeysockets/baileys');
 
 /**
  * Ambil teks body dari berbagai tipe pesan WhatsApp.
@@ -9,13 +9,26 @@ const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
  */
 function getBodyText(msg) {
   if (!msg.message) return '';
-  const m = msg.message;
+  const m = normalizeMessageContent(msg.message) || msg.message;
+  let nativeParamsId = '';
+  try {
+    const rawJson = m.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson;
+    if (rawJson) {
+      const parsed = JSON.parse(rawJson);
+      nativeParamsId = parsed.id || '';
+    }
+  } catch (e) {}
+
   return (
     m.conversation ||
     m.extendedTextMessage?.text ||
     m.imageMessage?.caption ||
     m.videoMessage?.caption ||
     m.documentMessage?.caption ||
+    m.buttonsResponseMessage?.selectedButtonId ||
+    m.templateButtonReplyMessage?.selectedId ||
+    m.listResponseMessage?.singleSelectReply?.selectedRowId ||
+    nativeParamsId ||
     ''
   );
 }

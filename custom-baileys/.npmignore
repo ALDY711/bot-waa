@@ -1,0 +1,8 @@
+node_modules
+*.log
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+*.tmp

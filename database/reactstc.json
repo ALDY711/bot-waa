@@ -1,0 +1,45 @@
+[
+  {
+    "url": "https://mmg.whatsapp.net/v/t62.15575-24/928396506_2131642681052158_7992192745097107540_n.enc?ccb=11-4&oh=01_Q5Aa6AGaBYu9htAAvKIOG_fmHRx_DBplZ2Y2ubjbbzTU_3vagA&oe=6B2D256D&_nc_sid=5e03e0&mms3=true",
+    "fileSha256": "0jFazablQLicdIWQPfAJZnNyFbKz8X01L8JCf/7u6PQ=",
+    "fileEncSha256": "dmigqBoonYc3dDWNuuwr34GeCH814N6dSZwxSTyMxyg=",
+    "mediaKey": "LDYbnnNbzMotRAFfppCFDkI7QBgvhd583vpDK7CftSw=",
+    "mimetype": "image/webp",
+    "directPath": "/v/t62.15575-24/928396506_2131642681052158_7992192745097107540_n.enc?ccb=11-4&oh=01_Q5Aa6AGaBYu9htAAvKIOG_fmHRx_DBplZ2Y2ubjbbzTU_3vagA&oe=6B2D256D&_nc_sid=5e03e0",
+    "fileLength": 32486,
+    "mediaKeyTimestamp": 1795524074,
+    "isAnimated": false,
+    "isAvatar": false,
+    "isLottie": false
+  },
+  {
+    "url": "https://mmg.whatsapp.net/v/t62.15575-24/810816413_1114149814776937_6574138555090285710_n.enc?ccb=11-4&oh=01_Q5Aa6AFFgREuUC6BxE0WEHx0ymNvJb3roQcxhICUEfwoaWWsPg&oe=6B2D1B1C&_nc_sid=5e03e0&mms3=true",
+    "fileSha256": "LirYiSVNVlhbOfpxuC0xOWrQvAF67EyFV+SZzbQaLDM=",
+    "fileEncSha256": "tyCYqcqustf7RUP3AEofrOBS4rqR8SYNnH04cJtuA7E=",
+    "mediaKey": "jzXbIr2LX82rCMueY/3CC7cS4JDQ2ocYey1Xc+Iyzm4=",
+    "mimetype": "image/webp",
+    "directPath": "/v/t62.15575-24/810816413_1114149814776937_6574138555090285710_n.enc?ccb=11-4&oh=01_Q5Aa6AFFgREuUC6BxE0WEHx0ymNvJb3roQcxhICUEfwoaWWsPg&oe=6B2D1B1C&_nc_sid=5e03e0",
+    "fileLength": 571364,
+    "mediaKeyTimestamp": 1795477573,
+    "isAnimated": true,
+    "isAvatar": false,
+    "isLottie": false,
+    "stickerSentTs": 1795539252980
+  },
+  {
+    "url": "https://mmg.whatsapp.net/v/t62.15575-24/928396494_1010898838724905_8747654636741426122_n.enc?ccb=11-4&oh=01_Q5Aa6AHhBixnRlUvHabot_0b6N7ewUY08VicZQRR9BANMdV2ZA&oe=6B2D1E3F&_nc_sid=5e03e0&mms3=true",
+    "fileSha256": "sIaDP3AgZXdJ9Jmur/NMRa0VI9o6h3/N7dKDnXmU9cg=",
+    "fileEncSha256": "E+0qbKpVAuBAXPBmSnxNxoJAq6Aqk8y9zzlL3NizIRw=",
+    "mediaKey": "LqTs/HxN0yVQ63I99vtY237SL1m+LcLzrzGEGlYKG8k=",
+    "mimetype": "image/webp",
+    "directPath": "/v/t62.15575-24/928396494_1010898838724905_8747654636741426122_n.enc?ccb=11-4&oh=01_Q5Aa6AHhBixnRlUvHabot_0b6N7ewUY08VicZQRR9BANMdV2ZA&oe=6B2D1E3F&_nc_sid=5e03e0",
+    "fileLength": 8130,
+    "mediaKeyTimestamp": 1795540159,
+    "isAnimated": false,
+    "isAvatar": false,
+    "isLottie": false,
+    "width": 512,
+    "height": 512,
+    "stickerSentTs": 1795540159794
+  }
+]
