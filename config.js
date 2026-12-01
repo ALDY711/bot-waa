@@ -10,7 +10,13 @@ module.exports = {
   // Nomor WhatsApp yang dipakai bot, format internasional tanpa "+"/spasi/strip.
   // Cuma dipakai saat login via `npm run pairing`, supaya tidak perlu ketik manual tiap kali.
   // (Ini BUKAN filter privasi — filter privasi tetap otomatis dari sesi login, lihat index.js)
-  botNumber: '62881026633190',
+  botNumber: '6281233959931',
+
+  // Kode pairing kustom (tepat 8 karakter huruf/angka A-Z 0-9, misal 'ALDY7111' atau 'ALDYBASE').
+  // Kosongkan ('') untuk kode pairing acak otomatis. Bisa juga ditimpa lewat CLI:
+  //   node index.js --pairing-code --code=ALDY7111
+  //   atau perintah WhatsApp: .setpairing ALDY7111
+  pairingCode: 'ALDY1045',
 
   // Folder untuk menyimpan sesi login WhatsApp.
   // JANGAN hapus folder ini setelah login berhasil, dan JANGAN pernah membagikannya ke siapa pun —

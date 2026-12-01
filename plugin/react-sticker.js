@@ -6,13 +6,15 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { baileys, assertAldyBaileysSocket } = require('../baileys-guard');
 const {
   normalizeMessageContent,
   getContentType,
   toNumber,
-} = require('@whiskeysockets/baileys');
+} = baileys;
 
-const DB_DIR = path.join(__dirname, 'database');
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DB_DIR = path.join(ROOT_DIR, 'database');
 const STC_PATH = path.join(DB_DIR, 'reactstc.json');
 const CONFIG_PATH = path.join(DB_DIR, 'reactstc-config.json');
 
@@ -400,6 +402,7 @@ function buildListOverflowWarning(total) {
  * Stiker yang tersimpan otomatis dipakai terus-menerus oleh .reactstc.
  */
 async function handleAddStc(sock, msg) {
+  assertAldyBaileysSocket(sock, 'addstc');
   const jid = msg.key.remoteJid;
   const { stickerRaw, source } = extractStickerFromMessage(msg, true);
 
@@ -440,6 +443,7 @@ async function handleAddStc(sock, msg) {
  * .delstc <jumlah> — Menghapus N stiker pertama, atau .delstc #<nomor> untuk indeks tertentu.
  */
 async function handleDelStc(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'delstc');
   const jid = msg.key.remoteJid;
   const list = loadStc();
   if (!list.length) {
@@ -499,6 +503,7 @@ async function handleDelStc(sock, msg, text) {
  * .clearstc — Menghapus seluruh stiker di database.
  */
 async function handleClearStc(sock, msg) {
+  assertAldyBaileysSocket(sock, 'clearstc');
   const jid = msg.key.remoteJid;
   const total = loadStc().length;
   if (!total) {
@@ -516,6 +521,7 @@ async function handleClearStc(sock, msg) {
  * jika lebih dari 5, daftar disembunyikan dan disarankan menghapus salah satu).
  */
 async function handleListStc(sock, msg) {
+  assertAldyBaileysSocket(sock, 'liststc');
   const jid = msg.key.remoteJid;
   const list = loadStc();
   const cfg = loadStcConfig();
@@ -554,6 +560,7 @@ async function handleListStc(sock, msg) {
  * Mengatur jumlah stiker yang diterapkan untuk reactstc & autoreactstc (1..20 atau "all").
  */
 async function handleSetReactStc(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'setreactstc');
   const jid = msg.key.remoteJid;
   const cfg = loadStcConfig();
   const stickers = loadStc();
@@ -605,6 +612,7 @@ async function handleSetReactStc(sock, msg, text) {
  * Jika tanpa reply (atau memakai sub-perintah "set"): atur berapa stiker yang diterapkan.
  */
 async function handleReactStc(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'reactstc');
   const jid = msg.key.remoteJid;
   const parts = (text || '').trim().split(/\s+/).filter(Boolean);
   const firstArg = (parts[0] || '').toLowerCase();
@@ -700,6 +708,7 @@ async function handleReactStc(sock, msg, text) {
  * .stopreact — Menghentikan burst reactstc yang sedang berjalan di chat ini.
  */
 async function handleStopReactStc(sock, msg) {
+  assertAldyBaileysSocket(sock, 'stopreact');
   const jid = msg.key.remoteJid;
   if (!activeBursts.has(jid)) {
     return sock.sendMessage(jid, { text: 'ℹ️ Tidak ada proses react stiker yang sedang berjalan di chat ini.' }, { quoted: msg });
@@ -712,6 +721,7 @@ async function handleStopReactStc(sock, msg) {
  * .autoaddstc <on|off> — Jika aktif, setiap stiker yang dikirim owner otomatis disimpan ke database addstc.
  */
 async function handleAutoAddStcToggle(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'autoaddstc');
   const jid = msg.key.remoteJid;
   const cfg = loadStcConfig();
   const arg = (text || '').trim().toLowerCase();
@@ -741,6 +751,7 @@ async function handleAutoAddStcToggle(sock, msg, text) {
  * non-command milik Baginda sendiri (tanpa mengenai orang lain) memakai koleksi stiker addstc.
  */
 async function handleAutoReactStcToggle(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'autoreactstc');
   const jid = msg.key.remoteJid;
   const cfg = loadStcConfig();
   const parts = (text || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -812,6 +823,7 @@ async function handleAutoReactStcToggle(sock, msg, text) {
  * auto-add stiker (ketika owner mengirim stiker) dan auto-react stiker khusus pesan owner.
  */
 function processAutoStickerHooks(sock, msg, senderIsOwner, options = {}) {
+  assertAldyBaileysSocket(sock, 'auto-sticker-hook');
   if (!msg?.message || botOutboundIds.has(msg.key?.id)) return Promise.resolve();
 
   // Abaikan pesan association (sticker annotation) dan protocolMessage agar tidak terjadi loop
@@ -903,7 +915,55 @@ function processAutoStickerHooks(sock, msg, senderIsOwner, options = {}) {
   return task;
 }
 
+const plugin = {
+  name: 'react-sticker',
+  category: 'React Sticker',
+  description: 'Koleksi stiker persisten, bom reactstc & auto-react stiker',
+  commands: [
+    'addstc',
+    'delstc',
+    'clearstc',
+    'liststc',
+    'reactstc',
+    'setreactstc',
+    'stopreact',
+    'autoaddstc',
+    'autoreactstc',
+  ],
+  async execute({ sock, msg, cmd, text }) {
+    switch (cmd) {
+      case 'addstc':
+        return handleAddStc(sock, msg);
+      case 'delstc':
+        return handleDelStc(sock, msg, text);
+      case 'clearstc':
+        return handleClearStc(sock, msg);
+      case 'liststc':
+        return handleListStc(sock, msg);
+      case 'reactstc':
+        return handleReactStc(sock, msg, text);
+      case 'setreactstc':
+        return handleSetReactStc(sock, msg, text);
+      case 'stopreact':
+        return handleStopReactStc(sock, msg);
+      case 'autoaddstc':
+        return handleAutoAddStcToggle(sock, msg, text);
+      case 'autoreactstc':
+        return handleAutoReactStcToggle(sock, msg, text);
+      default:
+        return undefined;
+    }
+  },
+  onOutboundMessage(msgId) {
+    markBotOutboundId(msgId);
+  },
+  onMessage({ sock, msg, senderIsOwner, isCommand }) {
+    return processAutoStickerHooks(sock, msg, senderIsOwner, { isCommand });
+  },
+};
+
 module.exports = {
+  plugin,
   STC_PATH,
   loadStc,
   saveStc,

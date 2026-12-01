@@ -1,12 +1,14 @@
 // power-commands.js
 // Handler untuk fitur-fitur bypass WhatsApp eksklusif Custom Baileys
 
-const { downloadMediaMessage } = require('@whiskeysockets/baileys');
+const { baileys, assertAldyBaileysSocket } = require('../baileys-guard');
+const { downloadMediaMessage } = baileys;
 
 /**
  * .tagall [teks] — Tag semua member grup
  */
 async function handleTagAll(sock, jid, text, isGhost = false) {
+  assertAldyBaileysSocket(sock, 'tagall');
   if (!jid.endsWith('@g.us')) {
     return sock.sendMessage(jid, { text: '❌ Perintah ini hanya bisa digunakan di dalam grup!' });
   }
@@ -22,6 +24,7 @@ async function handleTagAll(sock, jid, text, isGhost = false) {
  * .ghosttag <nomor1,nomor2,...> [teks] — Mention tersembunyi (notifikasi bunyi tanpa teks mention)
  */
 async function handleGhostTag(sock, jid, text) {
+  assertAldyBaileysSocket(sock, 'ghosttag');
   const [numbersStr, ...msgParts] = text.trim().split(/\s+/);
   if (!numbersStr) {
     return sock.sendMessage(jid, {
@@ -48,6 +51,7 @@ async function handleGhostTag(sock, jid, text) {
  * Atau .fakequote Nama|Nomor|PesanAsli|Balasan
  */
 async function handleFakeQuote(sock, jid, msg, text) {
+  assertAldyBaileysSocket(sock, 'fakequote');
   if (!text) {
     return sock.sendMessage(jid, {
       text: '❌ Format: Reply pesan target dengan *.fakequote [teks balasan]*\nAtau: *.fakequote Nama|Nomor|PesanDibalas|TeksBalasan*'
@@ -88,6 +92,7 @@ async function handleFakeQuote(sock, jid, msg, text) {
  * .forward — Teruskan pesan yang di-reply secara bersih tanpa label "Diteruskan"
  */
 async function handleCleanForward(sock, jid, msg) {
+  assertAldyBaileysSocket(sock, 'forward');
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   if (!contextInfo?.quotedMessage) {
     return sock.sendMessage(jid, { text: '❌ Reply pesan yang ingin diteruskan tanpa label "Diteruskan"!' }, { quoted: msg });
@@ -112,6 +117,7 @@ async function handleCleanForward(sock, jid, msg) {
  * .vn — Reply file audio untuk dikirim ulang sebagai Voice Note (PTT)
  */
 async function handleVoiceNote(sock, jid, msg) {
+  assertAldyBaileysSocket(sock, 'vn');
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   const quotedAudio = contextInfo?.quotedMessage?.audioMessage;
 
@@ -132,6 +138,7 @@ async function handleVoiceNote(sock, jid, msg) {
  * .edit <teks baru> — Edit pesan yang baru saja kamu kirim (reply pesan yang ingin diedit)
  */
 async function handleEdit(sock, jid, msg, newText) {
+  assertAldyBaileysSocket(sock, 'edit');
   if (!newText) {
     return sock.sendMessage(jid, { text: '❌ Masukkan teks revisi baru!\nContoh: Reply pesanmu lalu ketik: *.edit Ini teks yang benar*' });
   }
@@ -157,6 +164,7 @@ async function handleEdit(sock, jid, msg, newText) {
  * .pin [durasi_detik] — Sematkan pesan dengan durasi detik bebas (default 24 jam)
  */
 async function handlePin(sock, jid, msg, durationText) {
+  assertAldyBaileysSocket(sock, 'pin');
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   if (!contextInfo?.stanzaId) {
     return sock.sendMessage(jid, { text: '❌ Reply pesan yang ingin disematkan (pin)!' });
@@ -181,6 +189,7 @@ async function handlePin(sock, jid, msg, durationText) {
  * .unpin — Lepaskan sematan pesan
  */
 async function handleUnpin(sock, jid, msg) {
+  assertAldyBaileysSocket(sock, 'unpin');
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   if (!contextInfo?.stanzaId) {
     return sock.sendMessage(jid, { text: '❌ Reply pesan yang ingin dilepas sematannya!' });
@@ -204,6 +213,7 @@ async function handleUnpin(sock, jid, msg) {
  * .del / .delete — Hapus pesan untuk semua orang (Delete for Everyone)
  */
 async function handleDelete(sock, jid, msg) {
+  assertAldyBaileysSocket(sock, 'del');
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
   if (!contextInfo?.stanzaId) {
     return sock.sendMessage(jid, { text: '❌ Reply pesan yang ingin dihapus untuk semua orang!' });
@@ -221,7 +231,55 @@ async function handleDelete(sock, jid, msg) {
   }
 }
 
+const plugin = {
+  name: 'power-commands',
+  category: 'WhatsApp Bypass',
+  description: 'Fitur eksklusif @aldy11/baileys (tagall, ghosttag, fakequote, forward, vn, edit, pin, unpin, del)',
+  commands: [
+    'tagall',
+    'ghosttag',
+    'fakequote',
+    'fq',
+    'forward',
+    'fwd',
+    'vn',
+    'edit',
+    'pin',
+    'unpin',
+    'del',
+    'delete',
+  ],
+  async execute({ sock, jid, msg, cmd, text }) {
+    switch (cmd) {
+      case 'tagall':
+        return handleTagAll(sock, jid, text, false);
+      case 'ghosttag':
+        return handleGhostTag(sock, jid, text);
+      case 'fakequote':
+      case 'fq':
+        return handleFakeQuote(sock, jid, msg, text);
+      case 'forward':
+      case 'fwd':
+        return handleCleanForward(sock, jid, msg);
+      case 'vn':
+        return handleVoiceNote(sock, jid, msg);
+      case 'edit':
+        return handleEdit(sock, jid, msg, text);
+      case 'pin':
+        return handlePin(sock, jid, msg, text);
+      case 'unpin':
+        return handleUnpin(sock, jid, msg);
+      case 'del':
+      case 'delete':
+        return handleDelete(sock, jid, msg);
+      default:
+        return undefined;
+    }
+  },
+};
+
 module.exports = {
+  plugin,
   handleTagAll,
   handleGhostTag,
   handleFakeQuote,

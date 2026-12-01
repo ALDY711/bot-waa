@@ -3,6 +3,7 @@
 
 const axios = require('axios');
 const puppeteer = require('puppeteer');
+const { assertAldyBaileysSocket } = require('../baileys-guard');
 
 let browser = null;
 
@@ -36,6 +37,7 @@ async function getBrowser() {
  * .get <url> — GET request ke URL, kirim response body sebagai teks.
  */
 async function handleGet(sock, jid, url) {
+    assertAldyBaileysSocket(sock, 'get');
     if (!url) {
         return sock.sendMessage(jid, { text: '❌ Masukkan URL!\nContoh: *.get https://api.github.com/users/github*' });
     }
@@ -61,6 +63,7 @@ async function handleGet(sock, jid, url) {
  * Tambahkan "full" di akhir untuk full-page screenshot.
  */
 async function handleSsweb(sock, jid, text) {
+    assertAldyBaileysSocket(sock, 'ssweb');
     if (!text) {
         return sock.sendMessage(jid, { text: '❌ Masukkan URL!\nContoh: *.ssweb https://google.com*\nFull page: *.ssweb https://google.com full*' });
     }
@@ -102,4 +105,20 @@ async function closeBrowser() {
     }
 }
 
-module.exports = { handleGet, handleSsweb, closeBrowser };
+const plugin = {
+    name: 'commands',
+    category: 'Downloader & Web',
+    description: 'Ambil isi HTTP GET URL (.get) dan tangkapan layar website (.ssweb)',
+    commands: ['get', 'ssweb'],
+    async execute({ sock, jid, cmd, text }) {
+        if (cmd === 'ssweb') {
+            return handleSsweb(sock, jid, text);
+        }
+        return handleGet(sock, jid, text);
+    },
+    onShutdown() {
+        return closeBrowser();
+    },
+};
+
+module.exports = { plugin, handleGet, handleSsweb, closeBrowser };

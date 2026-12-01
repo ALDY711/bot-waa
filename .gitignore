@@ -5,3 +5,5 @@ chatlogs/
 scratch/
 test_*.js
 database/*.webp
+database/*.ogg
+custom-baileys/

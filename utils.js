@@ -1,7 +1,8 @@
 // utils.js
 // Fungsi-fungsi helper yang dipakai di banyak tempat.
 
-const { downloadContentFromMessage, normalizeMessageContent } = require('@whiskeysockets/baileys');
+const { baileys } = require('./baileys-guard');
+const { downloadContentFromMessage, normalizeMessageContent } = baileys;
 
 /**
  * Ambil teks body dari berbagai tipe pesan WhatsApp.
@@ -101,4 +102,112 @@ function formatUptime(seconds) {
   return parts.join(' ');
 }
 
-module.exports = { getBodyText, downloadMedia, formatUptime };
+/**
+ * Validasi & normalisasi kode pairing kustom WhatsApp (tepat 8 karakter A-Z / 0-9).
+ * Input kosong dianggap mode acak (default WhatsApp).
+ */
+function normalizeCustomPairingCode(raw) {
+  const str = String(raw == null ? '' : raw).trim();
+  if (!str) {
+    return { valid: true, code: '', formatted: '', warnings: [], error: null };
+  }
+
+  const withoutSeparators = str.replace(/[\s-]+/g, '').toUpperCase();
+  if (/[^A-Z0-9]/.test(withoutSeparators)) {
+    return {
+      valid: false,
+      code: '',
+      formatted: '',
+      warnings: [],
+      error: 'Kode pairing kustom hanya boleh berisi huruf (A-Z) dan angka (0-9), tanpa simbol selain tanda strip (-).',
+    };
+  }
+  if (withoutSeparators.length !== 8) {
+    return {
+      valid: false,
+      code: '',
+      formatted: '',
+      warnings: [],
+      error: `Kode pairing kustom wajib tepat 8 karakter (saat ini ${withoutSeparators.length} karakter). Contoh: ALDY7111 atau ALDY-7111.`,
+    };
+  }
+
+  const warnings = [];
+  if (/[0IOU]/.test(withoutSeparators)) {
+    warnings.push('Tips: beberapa versi WhatsApp menghindari huruf/angka 0, I, O, U — jika gagal ditautkan, ganti karakter tersebut.');
+  }
+
+  return {
+    valid: true,
+    code: withoutSeparators,
+    formatted: `${withoutSeparators.slice(0, 4)}-${withoutSeparators.slice(4)}`,
+    warnings,
+    error: null,
+  };
+}
+
+/**
+ * Mem-parsing argumen CLI terkait pairing & custom pairing code.
+ */
+function parsePairingCliArgs(argv = process.argv) {
+  const args = Array.isArray(argv) ? argv.slice(2) : [];
+  let usePairingCode = false;
+  let cliCode = '';
+  let cliNumber = '';
+  let askCode = false;
+  let randomPairing = false;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = String(args[i] || '');
+
+    if (arg === '--pairing-code') {
+      usePairingCode = true;
+    } else if (arg.startsWith('--pairing-code=')) {
+      usePairingCode = true;
+      cliCode = arg.slice('--pairing-code='.length);
+    } else if (arg === '--custom-pairing' || arg === '--code') {
+      usePairingCode = true;
+      if (i + 1 < args.length && !String(args[i + 1]).startsWith('--')) {
+        cliCode = String(args[++i]);
+      } else {
+        askCode = true;
+      }
+    } else if (arg.startsWith('--custom-pairing=')) {
+      usePairingCode = true;
+      cliCode = arg.slice('--custom-pairing='.length);
+    } else if (arg.startsWith('--code=')) {
+      usePairingCode = true;
+      cliCode = arg.slice('--code='.length);
+    } else if (arg === '--ask-code') {
+      usePairingCode = true;
+      askCode = true;
+    } else if (arg === '--random-pairing') {
+      usePairingCode = true;
+      randomPairing = true;
+    } else if (arg === '--number' || arg === '--phone') {
+      if (i + 1 < args.length && !String(args[i + 1]).startsWith('--')) {
+        cliNumber = String(args[++i]);
+      }
+    } else if (arg.startsWith('--number=')) {
+      cliNumber = arg.slice('--number='.length);
+    } else if (arg.startsWith('--phone=')) {
+      cliNumber = arg.slice('--phone='.length);
+    }
+  }
+
+  return {
+    usePairingCode,
+    cliCode: cliCode.trim(),
+    cliNumber: cliNumber.trim(),
+    askCode,
+    randomPairing,
+  };
+}
+
+module.exports = {
+  getBodyText,
+  downloadMedia,
+  formatUptime,
+  normalizeCustomPairingCode,
+  parsePairingCliArgs,
+};

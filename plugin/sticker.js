@@ -2,13 +2,15 @@
 // Konversi gambar ↔ sticker WebP menggunakan sharp.
 
 const sharp = require('sharp');
-const { downloadMedia } = require('./utils');
+const { assertAldyBaileysSocket } = require('../baileys-guard');
+const { downloadMedia } = require('../utils');
 
 /**
  * .sticker — Kirim atau reply gambar/video untuk dijadikan sticker.
  * Mengkonversi gambar ke format WebP 512x512 (standar sticker WhatsApp).
  */
 async function handleSticker(sock, msg) {
+  assertAldyBaileysSocket(sock, 'sticker');
   const jid = msg.key.remoteJid;
 
   try {
@@ -49,6 +51,7 @@ async function handleSticker(sock, msg) {
  * .toimg — Reply sticker untuk dijadikan gambar PNG.
  */
 async function handleToImg(sock, msg) {
+  assertAldyBaileysSocket(sock, 'toimg');
   const jid = msg.key.remoteJid;
 
   try {
@@ -84,4 +87,17 @@ async function handleToImg(sock, msg) {
   }
 }
 
-module.exports = { handleSticker, handleToImg };
+const plugin = {
+  name: 'sticker',
+  category: 'Media & Sticker',
+  description: 'Konversi gambar menjadi stiker WebP dan stiker menjadi gambar PNG',
+  commands: ['sticker', 's', 'toimg'],
+  async execute({ sock, msg, cmd }) {
+    if (cmd === 'toimg') {
+      return handleToImg(sock, msg);
+    }
+    return handleSticker(sock, msg);
+  },
+};
+
+module.exports = { plugin, handleSticker, handleToImg };

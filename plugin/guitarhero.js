@@ -1,7 +1,10 @@
 // guitarhero.js
-// Handler untuk mengirim mini game Guitar Hero via HTML Primitive WhatsApp.
+// Handler untuk mengirim mini game Guitar Hero via HTML Primitive WhatsApp (@aldy11/baileys).
+
+const { assertAldyBaileysSocket } = require('../baileys-guard');
 
 async function handleGuitarHero(sock, msg) {
+    assertAldyBaileysSocket(sock, 'guitarhero');
     const jid = msg.key.remoteJid;
     try {
         await sock.sendMessage(jid, { text: '⏳ Sedang menyiapkan panggung Guitar Hero...' });
@@ -411,4 +414,14 @@ requestAnimationFrame(loop);
     }
 }
 
-module.exports = { handleGuitarHero };
+const plugin = {
+    name: 'guitarhero',
+    category: 'Games',
+    description: 'Mini-game interaktif Guitar Hero via HTML Primitive WhatsApp',
+    commands: ['gh', 'guitarhero'],
+    async execute({ sock, msg }) {
+        return handleGuitarHero(sock, msg);
+    },
+};
+
+module.exports = { plugin, handleGuitarHero };

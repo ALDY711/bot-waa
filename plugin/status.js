@@ -1,9 +1,11 @@
 // status.js
 // Handler untuk command .statushd — upload status WhatsApp dengan kualitas HD.
 
-const { downloadMedia } = require('./utils');
+const { assertAldyBaileysSocket } = require('../baileys-guard');
+const { downloadMedia } = require('../utils');
 
 async function handleStatusHD(sock, msg, text) {
+    assertAldyBaileysSocket(sock, 'statushd');
     const jid = msg.key.remoteJid;
 
     try {
@@ -22,7 +24,7 @@ async function handleStatusHD(sock, msg, text) {
             ? { video: media.buffer, caption: text || '' }
             : { image: media.buffer, caption: text || '' };
 
-        await sock.sendMessage('status@broadcast', content);
+        await sock.sendStatus(content);
 
         await sock.sendMessage(jid, { text: '✅ Status HD berhasil diupload!' }, { quoted: msg });
     } catch (err) {
@@ -31,4 +33,14 @@ async function handleStatusHD(sock, msg, text) {
     }
 }
 
-module.exports = { handleStatusHD };
+const plugin = {
+  name: 'status',
+  category: 'Status & Tools',
+  description: 'Upload Story / Status WhatsApp kualitas HD',
+  commands: ['statushd'],
+  async execute({ sock, msg, text }) {
+    return handleStatusHD(sock, msg, text);
+  },
+};
+
+module.exports = { plugin, handleStatusHD };

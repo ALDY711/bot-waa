@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { downloadMedia } = require('./utils');
+const { assertAldyBaileysSocket } = require('../baileys-guard');
+const { downloadMedia } = require('../utils');
 
 /**
  * .addkatalog <Nama Produk> <Harga> <Deskripsi>
@@ -12,6 +13,7 @@ const { downloadMedia } = require('./utils');
  * Kata-kata setelah harga akan menjadi "Deskripsi".
  */
 async function handleAddCatalog(sock, msg, text) {
+  assertAldyBaileysSocket(sock, 'addkatalog');
   const jid = msg.key.remoteJid;
 
   try {
@@ -113,6 +115,7 @@ async function handleAddCatalog(sock, msg, text) {
 }
 
 async function handleGetCatalog(sock, msg) {
+  assertAldyBaileysSocket(sock, 'getkatalog');
   const jid = msg.key.remoteJid;
   try {
     await sock.sendMessage(jid, { text: '⏳ Mengambil data katalog...' }, { quoted: msg });
@@ -153,4 +156,17 @@ async function handleGetCatalog(sock, msg) {
   }
 }
 
-module.exports = { handleAddCatalog, handleGetCatalog };
+const plugin = {
+  name: 'catalog',
+  category: 'Status & Tools',
+  description: 'Kelola produk katalog WhatsApp Business (.addkatalog & .getkatalog)',
+  commands: ['addkatalog', 'getkatalog'],
+  async execute({ sock, msg, cmd, text }) {
+    if (cmd === 'getkatalog') {
+      return handleGetCatalog(sock, msg);
+    }
+    return handleAddCatalog(sock, msg, text);
+  },
+};
+
+module.exports = { plugin, handleAddCatalog, handleGetCatalog };
