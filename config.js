@@ -24,9 +24,15 @@ module.exports = {
   sessionDir: './session',
 
   // Fitur Anti View Once (RVO).
-  // true  = otomatis menangkap dan menyimpan pesan "sekali lihat" dari orang lain.
-  // false = fitur RVO dinonaktifkan.
+  // true  = otomatis menangkap & menyimpan metadata pesan "sekali lihat" ke cache RVO.
+  // false = auto-capture RVO latar belakang dinonaktifkan (perintah .rvo manual tetap bisa).
   rvoEnabled: true,
+
+  // Mode perangkat tertaut saat login sesi baru:
+  // 'android' = Android Companion (RVO / View-Once AKTIF PENUH via Pairing Code maupun QR;
+  //             otomatis mendukung WA Biasa & auto-switch WA Business!)
+  // 'web'     = Chrome Web klasik (opsional via flag --web)
+  deviceMode: 'android',
 
   // Pengaturan Tampilan Menu Interaktif (Interactive Button Card seperti di screenshot)
   menuImage: './assets/thumb_aldy.jpg',

@@ -6,4 +6,5 @@ scratch/
 test_*.js
 database/*.webp
 database/*.ogg
+database/rvo-cache.json
 custom-baileys/

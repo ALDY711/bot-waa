@@ -148,10 +148,12 @@ function normalizeCustomPairingCode(raw) {
 
 /**
  * Mem-parsing argumen CLI terkait pairing & custom pairing code.
+ * Default: langsung memakai Pairing Code (Android Companion + RVO penuh).
+ * Gunakan flag `--qr` / `--use-qr` jika ingin login menggunakan Scan QR Code.
  */
 function parsePairingCliArgs(argv = process.argv) {
   const args = Array.isArray(argv) ? argv.slice(2) : [];
-  let usePairingCode = false;
+  let usePairingCode = true;
   let cliCode = '';
   let cliNumber = '';
   let askCode = false;
@@ -160,7 +162,9 @@ function parsePairingCliArgs(argv = process.argv) {
   for (let i = 0; i < args.length; i++) {
     const arg = String(args[i] || '');
 
-    if (arg === '--pairing-code') {
+    if (arg === '--qr' || arg === '--use-qr' || arg === '--no-pairing-code') {
+      usePairingCode = false;
+    } else if (arg === '--pairing-code') {
       usePairingCode = true;
     } else if (arg.startsWith('--pairing-code=')) {
       usePairingCode = true;
@@ -197,6 +201,7 @@ function parsePairingCliArgs(argv = process.argv) {
 
   return {
     usePairingCode,
+    useQr: !usePairingCode,
     cliCode: cliCode.trim(),
     cliNumber: cliNumber.trim(),
     askCode,

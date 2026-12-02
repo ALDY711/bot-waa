@@ -80,9 +80,10 @@ async function handleSetPairing(sock, msg, text) {
         '• `.setpairing nomor 628xxx` — ubah nomor target pairing',
         '',
         '💻 *Perintah Terminal (CLI):*',
-        '• `npm run pairing` — pairing memakai nomor & kode dari `config.js`',
+        '• `node index.js` / `npm start` — langsung pairing memakai nomor & kode dari `config.js`',
         '• `npm run pairing:custom` — tanya nomor & kode kustom interaktif di terminal',
-        '• `node index.js --pairing-code --code=ALDYBASE` — timpa kode langsung dari CLI',
+        '• `node index.js --code=ALDYBASE` — timpa kode langsung dari CLI',
+        '• `npm run qr` / `node index.js --qr` — login memakai Scan QR Code',
       ].join('\n'),
     }, { quoted: msg });
   }

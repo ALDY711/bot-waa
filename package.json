@@ -8,13 +8,15 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "node index.js --pairing-code",
+    "start": "node index.js",
     "pairing": "node index.js --pairing-code",
     "pairing:custom": "node index.js --pairing-code --ask-code",
+    "qr": "node index.js --qr",
+    "login:rvo": "node index.js --android",
     "local": "node index.js"
   },
   "dependencies": {
-    "@aldy11/baileys": "^2.0.3",
+    "@aldy11/baileys": "^2.1.1",
     "@hapi/boom": "^10.0.1",
     "axios": "^1.18.1",
     "fflate": "^0.8.3",

@@ -8,7 +8,7 @@ const path = require('path');
 
 const REQUIRED_PACKAGE_NAME = '@aldy11/baileys';
 const REQUIRED_AUTHOR = 'aldy11';
-const MIN_REQUIRED_VERSION = '2.0.3';
+const MIN_REQUIRED_VERSION = '2.1.1';
 const FORBIDDEN_BAILEYS_PACKAGES = [
   '@whiskeysockets/baileys',
   '@adiwajshing/baileys',
@@ -34,7 +34,12 @@ const REQUIRED_MODULE_EXPORTS = [
   'toNumber',
   'proto',
   // API Eksklusif @aldy11/baileys
+  'printAldyBanner',
+  'renderAldyBanner',
   'resolvePairingBrowser',
+  'resolveEffectiveBrowser',
+  'normalizePairingCode',
+  'formatPairingCode',
   'extractViewOnce',
   'downloadViewOnce',
   'sendGhostMention',
@@ -55,6 +60,8 @@ const REQUIRED_MODULE_EXPORTS = [
 const REQUIRED_SOCKET_METHODS = [
   'sendMessage',
   'relayMessage',
+  'getCompanionPlatformMode',
+  'getEffectiveBrowser',
   'extractViewOnce',
   'downloadViewOnce',
   'sendGhostMention',
