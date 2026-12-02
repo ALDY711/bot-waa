@@ -8,7 +8,7 @@ const path = require('path');
 
 const REQUIRED_PACKAGE_NAME = '@aldy11/baileys';
 const REQUIRED_AUTHOR = 'aldy11';
-const MIN_REQUIRED_VERSION = '2.1.2';
+const MIN_REQUIRED_VERSION = '2.1.3';
 const FORBIDDEN_BAILEYS_PACKAGES = [
   '@whiskeysockets/baileys',
   '@adiwajshing/baileys',

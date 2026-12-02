@@ -214,6 +214,7 @@ async function startBot() {
     logger: pino({ level: 'silent' }),
     markOnlineOnConnect: true,
     syncFullHistory: false,
+    shouldSyncHistoryMessage: () => false,
     getMessage: async (key) => {
       return msgCache.get(key.id) || undefined;
     },
