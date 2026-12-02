@@ -39,12 +39,15 @@ const pluginManager = require('./plugin');
 const cliPairing = parsePairingCliArgs(process.argv);
 let usePairingCode = cliPairing.usePairingCode;
 const cliForceAndroid = process.argv.includes('--android');
-const cliForceAndroidBiz = process.argv.includes('--android-business');
+const cliForceAndroidBiz = process.argv.includes('--android-business')
+  || process.argv.includes('--biz')
+  || process.argv.includes('--business');
 const cliForceWeb = process.argv.includes('--web');
 const startTime = Date.now();
 let cachedPairingTarget = null;
 let runtimeDeviceModeOverride = null;
 let autoBizFallbackAttempted = false;
+let autoWebFallbackAttempted = false;
 
 /**
  * Mengembalikan override `browser` HANYA jika pengguna/CLI meminta mode tertentu saat sesi baru.
@@ -337,10 +340,16 @@ async function startBot() {
     } catch (err) {
       pairingRequested = false;
       const errCode = err?.output?.statusCode || err?.data || '';
-      console.error(
-        `❌ Gagal mendapatkan pairing code${errCode ? ` (kode ${errCode})` : ''}:`,
-        err?.message || err
-      );
+      const rawMsg = err?.message || String(err);
+      if (Number(err?.data) === 429 || /rate-overlimit/i.test(rawMsg)) {
+        console.error('❌ WhatsApp membatasi permintaan pairing sementara (429 rate-overlimit).');
+        console.error('💡 Tunggu 5–10 menit sebelum meminta pairing code lagi, atau ketik "q" + Enter untuk mencoba Scan QR.');
+      } else {
+        console.error(
+          `❌ Gagal mendapatkan pairing code${errCode ? ` (kode ${errCode})` : ''}:`,
+          rawMsg
+        );
+      }
     }
   };
 
@@ -404,9 +413,27 @@ async function startBot() {
     rl.on('line', qrSwitchListener);
   }
 
+  const initialDeviceMode = getActiveDeviceMode();
+  let lastPairingDiagnostics = null;
+  let reachedOpen = false;
+
+  const clearUnfinishedPairingCreds = async () => {
+    state.creds.me = undefined;
+    state.creds.account = undefined;
+    state.creds.registered = false;
+    state.creds.registeredPlatformMode = undefined;
+    state.creds.platform = undefined;
+    state.creds.pairingCode = undefined;
+    state.creds.signalIdentities = [];
+    await saveCreds();
+  };
+
   // --- Connection events ---
   sock.ev.on('connection.update', async (update) => {
-    const { connection, lastDisconnect, qr } = update;
+    const { connection, lastDisconnect, qr, pairingDiagnostics } = update;
+    if (pairingDiagnostics) {
+      lastPairingDiagnostics = pairingDiagnostics;
+    }
     const activeMode = getActiveDeviceMode();
 
     if (qr) {
@@ -443,12 +470,51 @@ async function startBot() {
       const statusCode = boomErr?.output?.statusCode;
       const reasonText = lastDisconnect?.error?.message || 'unknown';
       const isRestartRequired = statusCode === DisconnectReason.restartRequired;
+      const isPairingRejected516 = statusCode === (DisconnectReason.pairingRejected || 516);
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
+      const diag = boomErr?.data?.pairingDiagnostics || lastPairingDiagnostics;
+
+      // Penanganan khusus Stream Error 516 (pairing ditolak server — sering pada WA Business):
+      // Bersihkan sisa creds setengah matang agar TIDAK berujung loop 401!
+      if (isPairingRejected516 && (!isSessionLinked || !reachedOpen)) {
+        await clearUnfinishedPairingCreds();
+
+        if (initialDeviceMode === 'android' && !autoBizFallbackAttempted) {
+          autoBizFallbackAttempted = true;
+          runtimeDeviceModeOverride = 'android-business';
+          console.log('\n⚠️ Server WA menolak penautan dengan kode 516 (mode ANDROID biasa tidak cocok untuk WhatsApp Business).');
+          console.log('🔄 Sesi gagal dibersihkan otomatis — beralih ke mode WhatsApp Business (SMB_Android + webInfo, RVO penuh ✅)...\n');
+          setTimeout(() => startBot(), 2000);
+          return;
+        }
+
+        if (initialDeviceMode === 'android-business' && !autoWebFallbackAttempted) {
+          autoWebFallbackAttempted = true;
+          runtimeDeviceModeOverride = 'web';
+          if (diag?.hasEncryptionMetadata) {
+            console.log('\n⚠️ Server WA mengirim <encryption-metadata> + kode 516 pada akun WA Business ini (pembatasan server WA Business / Baileys #2935).');
+          } else {
+            console.log('\n⚠️ Mode Android Business juga mendapat kode 516 dari server WhatsApp.');
+          }
+          console.log('🔄 Sesi gagal dibersihkan otomatis — mencoba 1x fallback ke mode Web/Chrome...\n');
+          setTimeout(() => startBot(), 2000);
+          return;
+        }
+
+        console.error('\n❌ Penautan tetap ditolak server WhatsApp dengan kode 516.');
+        if (diag?.hasEncryptionMetadata) {
+          console.error('📌 Terdeteksi blok <encryption-metadata> pada pair-success (pembatasan A/B server WhatsApp Business Android — lihat WhiskeySockets/Baileys #2935).');
+        }
+        console.error('🛑 Reconnect dihentikan agar nomor WhatsApp Business tidak terkena rate-limit (429) atau ghost state.');
+        console.error('💡 Solusi: tunggu 10–15 menit, coba login dengan Scan QR (`npm run biz:qr`), atau gunakan akun WhatsApp Biasa untuk RVO penuh.\n');
+        return;
+      }
 
       // Auto-fallback: jika login mode Android ditolak saat belum tertaut (QR maupun Pairing), otomatis coba WA Business
-      if (!isSessionLinked && !isRestartRequired && activeMode === 'android' && !autoBizFallbackAttempted) {
+      if (!isSessionLinked && !isRestartRequired && initialDeviceMode === 'android' && !autoBizFallbackAttempted) {
         autoBizFallbackAttempted = true;
         runtimeDeviceModeOverride = 'android-business';
+        await clearUnfinishedPairingCreds();
         console.log(`🔄 Penautan mode Android Biasa terputus (${statusCode || reasonText}) — otomatis mencoba mode Android Business (WA Business)...`);
         setTimeout(() => startBot(), 1500);
         return;
@@ -468,6 +534,7 @@ async function startBot() {
         }
       }
     } else if (connection === 'open') {
+      reachedOpen = true;
       detachQrSwitchListener();
       if (pairingFallbackTimer) {
         clearTimeout(pairingFallbackTimer);
@@ -475,6 +542,7 @@ async function startBot() {
       }
       runtimeDeviceModeOverride = null;
       autoBizFallbackAttempted = false;
+      autoWebFallbackAttempted = false;
 
       const finalMode = getActiveDeviceMode();
       const summary = pluginManager.getPluginSummary();

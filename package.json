@@ -11,12 +11,14 @@
     "start": "node index.js",
     "pairing": "node index.js --pairing-code",
     "pairing:custom": "node index.js --pairing-code --ask-code",
+    "biz": "node index.js --biz",
+    "biz:qr": "node index.js --biz --qr",
     "qr": "node index.js --qr",
     "login:rvo": "node index.js --android",
     "local": "node index.js"
   },
   "dependencies": {
-    "@aldy11/baileys": "^2.1.1",
+    "@aldy11/baileys": "^2.1.2",
     "@hapi/boom": "^10.0.1",
     "axios": "^1.18.1",
     "fflate": "^0.8.3",

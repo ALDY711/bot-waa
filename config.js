@@ -10,7 +10,7 @@ module.exports = {
   // Nomor WhatsApp yang dipakai bot, format internasional tanpa "+"/spasi/strip.
   // Cuma dipakai saat login via `npm run pairing`, supaya tidak perlu ketik manual tiap kali.
   // (Ini BUKAN filter privasi — filter privasi tetap otomatis dari sesi login, lihat index.js)
-  botNumber: '6281233959931',
+  botNumber: '62881026633190',
 
   // Kode pairing kustom (tepat 8 karakter huruf/angka A-Z 0-9, misal 'ALDY7111' atau 'ALDYBASE').
   // Kosongkan ('') untuk kode pairing acak otomatis. Bisa juga ditimpa lewat CLI:
@@ -29,9 +29,9 @@ module.exports = {
   rvoEnabled: true,
 
   // Mode perangkat tertaut saat login sesi baru:
-  // 'android' = Android Companion (RVO / View-Once AKTIF PENUH via Pairing Code maupun QR;
-  //             otomatis mendukung WA Biasa & auto-switch WA Business!)
-  // 'web'     = Chrome Web klasik (opsional via flag --web)
+  // 'android'          = Android Companion (WA Biasa, RVO / View-Once AKTIF PENUH)
+  // 'android-business' = Android Business Companion (WA Business / SMB_Android + webInfo, RVO AKTIF PENUH)
+  // 'web'              = Chrome Web klasik (opsional via flag --web)
   deviceMode: 'android',
 
   // Pengaturan Tampilan Menu Interaktif (Interactive Button Card seperti di screenshot)
