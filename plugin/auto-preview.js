@@ -390,7 +390,8 @@ async function applyAutoPreviewToMessage(sock, msg, originalText, originalContex
 
   if (cfg.mode === 'replace') {
     const extMsg = buildPreviewExtendedTextMessage(originalText, meta, hqThumb, cfg, originalContextInfo);
-    const relayedId = await sock.relayMessage(chatJid, { extendedTextMessage: extMsg }, {});
+    const protoNewMsg = proto.Message.fromObject({ extendedTextMessage: extMsg });
+    const relayedId = await sock.relayMessage(chatJid, protoNewMsg, {});
     markBotOutboundId(relayedId);
     // Hapus pesan polos awal
     await sock.sendMessage(chatJid, {
@@ -415,7 +416,7 @@ async function applyAutoPreviewToMessage(sock, msg, originalText, originalContex
     id: msg.key.id,
   };
 
-  const editProtocolMsg = {
+  const editProtocolMsg = proto.Message.fromObject({
     protocolMessage: {
       key: targetKey,
       type: proto.Message.ProtocolMessage.Type.MESSAGE_EDIT,
@@ -424,9 +425,14 @@ async function applyAutoPreviewToMessage(sock, msg, originalText, originalContex
         extendedTextMessage: extMsg,
       },
     },
-  };
+  });
 
-  const editRelayId = await sock.relayMessage(chatJid, editProtocolMsg, {});
+  // WAJIB: protokol WhatsApp mensyaratkan atribut stanza edit="1" agar MESSAGE_EDIT diterima server!
+  const editRelayId = await sock.relayMessage(chatJid, editProtocolMsg, {
+    additionalAttributes: {
+      edit: chatJid.endsWith('@newsletter') ? '3' : '1',
+    },
+  });
   markBotOutboundId(editRelayId);
   return editRelayId;
 }
