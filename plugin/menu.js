@@ -72,7 +72,7 @@ async function handleMenu(sock, jid, msg) {
     `╰──────────────────────────`,
   ].join('\n');
 
-  const menuRows = [
+  const mainMenuRows = [
     {
       header: '',
       title: '📋 Semua Fitur (All Menu)',
@@ -93,9 +93,30 @@ async function handleMenu(sock, jid, msg) {
     },
     {
       header: '',
+      title: '🔗 Auto Link Preview (aldyy.web.id)',
+      description: 'Auto preview aldyy.web.id di chat sendiri & .web',
+      id: `${p2}autopreview`,
+    },
+    {
+      header: '',
       title: '🎵 Audio Sticker (ALDY)',
       description: 'Ubah stiker biasa / audio / VN jadi stiker bersuara',
       id: `${p2}astc`,
+    },
+    {
+      header: '',
+      title: '👁️ Read View Once (RVO)',
+      description: 'Buka & simpan media sekali lihat',
+      id: `${p2}rvo`,
+    },
+  ];
+
+  const extraMenuRows = [
+    {
+      header: '',
+      title: '⚡ WhatsApp Bypass Menu',
+      description: 'Tagall, ghosttag, fakequote, edit, pin & del',
+      id: `${p2}bypassmenu`,
     },
     {
       header: '',
@@ -108,18 +129,6 @@ async function handleMenu(sock, jid, msg) {
       title: '🎬 TikTok Downloader HD',
       description: 'Unduh video & slide foto TikTok tanpa watermark',
       id: `${p2}tthd`,
-    },
-    {
-      header: '',
-      title: '👁️ Read View Once (RVO)',
-      description: 'Buka & simpan media sekali lihat',
-      id: `${p2}rvo`,
-    },
-    {
-      header: '',
-      title: '⚡ WhatsApp Bypass Menu',
-      description: 'Tagall, ghosttag, fakequote, edit, pin & del',
-      id: `${p2}bypassmenu`,
     },
     {
       header: '',
@@ -173,7 +182,11 @@ async function handleMenu(sock, jid, msg) {
                 {
                   title: config.botName || 'ALDY Base',
                   highlight_label: '🔥',
-                  rows: menuRows,
+                  rows: mainMenuRows,
+                },
+                {
+                  title: 'Web, Bypass & Game',
+                  rows: extraMenuRows,
                 },
               ],
             }),
